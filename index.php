@@ -16,6 +16,9 @@ function apiRequest(string $path, bool $post): array {
     return [$status, is_array($data) ? $data : null];
 }
 
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: strict-origin-when-cross-origin');
+
 if (isset($_GET['action'])) {
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
