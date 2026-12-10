@@ -92,15 +92,18 @@
 
   function request(action, method) {
     return fetch('?action=' + action, { method: method || 'GET', cache: 'no-store' }).then(function (response) {
-      return response.json().then(function (data) {
+      return response.json().catch(function () { return {}; }).then(function (data) {
         if (!response.ok) {
-          var detail = data.detail || {};
+          var detail = data && data.detail;
+          if (typeof detail === 'string') detail = { message: detail };
+          detail = detail && typeof detail === 'object' ? detail : {};
           var error = new Error(detail.message || 'Request failed.');
           error.code = detail.code || String(response.status);
           error.limit = detail.liveRefresh;
           error.retryAfter = detail.retryAfterSeconds;
           throw error;
         }
+        if (!data || typeof data !== 'object') throw new Error('Invalid response from server.');
         return data;
       });
     });
